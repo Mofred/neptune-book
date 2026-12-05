@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0480FF">
+<title>Book a room</title>
+<style>
+/* Neptune Guest: the Guest QR menu and Order status mockups (light liquid glass) */
+*{box-sizing:border-box}
+html,body{margin:0;background:#EAF4FF;color:#06182B;font-family:'SF Pro Text',-apple-system,BlinkMacSystemFont,Inter,Roboto,'Segoe UI',sans-serif;font-size:14px;-webkit-tap-highlight-color:transparent}
+.lg{background:rgba(255,255,255,0.6);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,0.95);box-shadow:inset 0 1px 0 #fff,0 12px 30px rgba(6,24,43,0.12)}
+.num{font-family:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+.disp{font-family:'SF Pro Display',-apple-system,Inter,Roboto,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:#06182B;width:100%;border:1px solid #DCE4EE;border-radius:12px;padding:11px 12px;background:#fff}
+input:focus,select:focus{outline:2px solid #0466D9;outline-offset:0;border-color:#0466D9}
+.page{position:relative;max-width:480px;margin:0 auto;min-height:100vh;overflow:hidden;padding-bottom:110px}
+.hero{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(160deg,#0480FF 0%,#00B0FF 55%,#30D5C8 100%)}
+.wave{position:absolute;top:220px;left:0;width:100%}
+.glow{position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,rgba(0,176,255,0.35),transparent 45%),radial-gradient(circle at 0% 70%,rgba(94,92,230,0.22),transparent 45%);pointer-events:none}
+.wrap{position:relative;padding:calc(env(safe-area-inset-top) + 24px) 18px 0;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;color:#fff}
+.lang{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,0.25)}
+.lang button{border:0;border-radius:999px;padding:5px 11px;background:none;color:#fff;font-size:12px;font-weight:700}
+.lang button.on{background:#fff;color:#06182B}
+.card{border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.over{font-size:12px;color:#4A5B70;font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.solid{border:0;border-radius:14px;padding:10px 4px;background:#0466D9;color:#fff;font-weight:600;font-size:13px}
+.ghost{border:1px solid #7C8DA3;border-radius:14px;padding:10px 4px;background:#fff;color:#06182B;font-weight:600;font-size:13px}
+.done{background:#0B7A55;border-color:#0B7A55;color:#fff}
+.banner{border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#5E5CE6,#BF5AF2);color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 10px 24px rgba(94,92,230,0.35)}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs button{border-radius:999px;padding:8px 16px;font-weight:600;white-space:nowrap;color:#06182B}
+.tabs button.on{border:0;background:#06182B;color:#fff}
+.item{border-radius:20px;padding:10px;display:flex;gap:12px;align-items:center}
+.art{width:62px;height:62px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center}
+.add{width:36px;height:36px;border-radius:12px;border:0;background:#0466D9;color:#fff;font-size:20px;font-weight:600;flex:0 0 auto}
+.qty{display:flex;align-items:center;gap:8px}
+.qty b{min-width:16px;text-align:center}
+.mini{width:30px;height:30px;border-radius:10px;border:0;background:#DCEBFF;color:#0466D9;font-size:18px;font-weight:700}
+.bar{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(480px,100%) - 28px);bottom:calc(env(safe-area-inset-bottom) + 18px);border-radius:22px;padding:12px 12px 12px 18px;background:rgba(6,24,43,0.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 14px 30px rgba(6,24,43,0.35);z-index:5}
+.bar button{border:0;border-radius:16px;padding:12px 18px;background:#3D9BFF;color:#06182B;font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(6,24,43,0.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{width:min(480px,100%);max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);background:#F5F9FF}
+.row{display:flex;align-items:center;gap:10px}
+.muted{color:#4A5B70}
+.big{border:0;border-radius:18px;padding:15px;background:#0466D9;color:#fff;font-weight:700;font-size:16px;box-shadow:0 10px 22px rgba(4,102,217,0.35);width:100%}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;border-radius:999px;background:rgba(6,24,43,0.06)}
+.seg button{border:0;border-radius:999px;padding:8px 0;background:none;font-weight:600;color:#4A5B70}
+.seg button.on{background:#fff;color:#06182B;box-shadow:0 2px 6px rgba(6,24,43,0.12)}
+.dates{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.dates button{flex:1 0 50px;border-radius:16px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid rgba(255,255,255,0.95);background:rgba(255,255,255,0.6)}
+.dates button.sel{background:#0466D9;color:#fff;border-color:#0466D9}
+.dates button.end{background:#DCEBFF}
+.room{border-radius:22px;overflow:hidden;border:2px solid transparent}
+.room.on{border-color:#0466D9}
+.roomart{height:96px;background:linear-gradient(135deg,#034A7A,#0480FF 60%,#30D5C8);position:relative}
+.left{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,0.85);color:#06182B}
+.steps{display:flex;align-items:center}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.step i{position:absolute;top:13px;left:-50%;right:50%;height:3px}
+.step span.dot{position:relative;z-index:1;width:28px;height:28px;border-radius:28px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+.note{padding:12px;border-radius:16px;background:#DCEBFF;font-size:13px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:#06182B;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;z-index:20;max-width:90%;text-align:center;box-shadow:0 10px 24px rgba(6,24,43,0.3)}
+.err{background:#C42B3F}
+label{display:block;font-size:12px;font-weight:600;color:#4A5B70;margin:10px 0 4px}
+.empty{padding:24px;text-align:center;color:#4A5B70}
+a{color:#0466D9}
+
+.wrap h1{margin:6px 0 0;color:#fff;font-size:30px;line-height:1.1}
+.sub{color:rgba(255,255,255,0.9);font-size:13px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper b{min-width:20px;text-align:center;font-size:17px}
+.ok{width:56px;height:56px;border-radius:56px;background:#0B7A55;color:#fff;display:grid;place-items:center;margin:4px auto}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="page" id="app"><div class="empty">…</div></div>
+<script>
+// Neptune online booking: the hotel's own page. Rooms and prices come from the hotel's Neptune server every few
+// minutes; a booking goes to reception, who call the guest to confirm. Open as ?h=<hotel code>&c=<cloud project>.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var hotelCode = (q.get('h') || '').toUpperCase();
+  var project = (q.get('c') || '').replace(/[^a-z0-9]/g, '');
+  var api = 'https://' + project + '.supabase.co/functions/v1/book';
+  var T = {
+    en: { book: 'Book a room', sub: 'Choose your nights, then a room.', arrive: 'Tap the day you arrive, then the day you leave.', iam: "I'm", res: 'Resident', nonres: 'Non-resident',
+      adults: 'Adults', left: function (n) { return n + ' left'; }, full: 'Full', nights: function (n) { return n + (n === 1 ? ' night' : ' nights'); },
+      yourName: 'Full name', phone: 'Phone', email: 'Email (optional)', note: 'Anything we should know? (optional)', choose: 'Choose a room',
+      send: function (p, a) { return p ? 'Send booking · ' + p + '% deposit ' + a : 'Send booking'; }, how: 'Reception calls you to confirm, then you pay the deposit by M-Pesa. Nothing is charged now.',
+      closed: 'Online booking is closed just now. Please call us', sent: 'Booking sent', sentNote: 'Reception will call you on', ref: 'Booking', status: 'Status',
+      st: { new: 'Waiting for reception', fetched: 'Reception has it', confirmed: 'Confirmed', declined: 'Not possible' }, again: 'Book another room', check: 'Check again',
+      total: 'Total', deposit: 'Deposit', noHotel: 'This booking link is not complete. Ask the hotel for its link.', from: 'per night from', powered: 'Powered by Neptune' },
+    sw: { book: 'Weka chumba', sub: 'Chagua siku, kisha chumba.', arrive: 'Gusa siku ya kufika, kisha siku ya kuondoka.', iam: 'Mimi ni', res: 'Mkazi', nonres: 'Asiye mkazi',
+      adults: 'Watu wazima', left: function (n) { return 'Vimebaki ' + n; }, full: 'Vimejaa', nights: function (n) { return 'Usiku ' + n; },
+      yourName: 'Jina kamili', phone: 'Simu', email: 'Barua pepe (si lazima)', note: 'Jambo lolote la kujua? (si lazima)', choose: 'Chagua chumba',
+      send: function (p, a) { return p ? 'Tuma · amana ' + p + '% ' + a : 'Tuma ombi'; }, how: 'Mapokezi watakupigia kuthibitisha, kisha utalipa amana kwa M-Pesa. Hakuna malipo sasa.',
+      closed: 'Kuweka nafasi mtandaoni kumefungwa kwa sasa. Tafadhali piga simu', sent: 'Ombi limetumwa', sentNote: 'Mapokezi watakupigia kwa', ref: 'Ombi', status: 'Hali',
+      st: { new: 'Linasubiri mapokezi', fetched: 'Mapokezi wamelipokea', confirmed: 'Limethibitishwa', declined: 'Haiwezekani' }, again: 'Weka chumba kingine', check: 'Angalia tena',
+      total: 'Jumla', deposit: 'Amana', noHotel: 'Kiungo hiki hakijakamilika. Omba kiungo kutoka hoteli.', from: 'kwa usiku kuanzia', powered: 'Powered by Neptune' }
+  };
+  var DOW = { en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], sw: ['Jpl', 'Jtt', 'Jnn', 'Jtn', 'Alh', 'Iju', 'Jmo'] };
+  var MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], sw: ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ago', 'Sep', 'Okt', 'Nov', 'Des'] };
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+  var s = { lang: store.get('neptune.lang') || ((navigator.language || '').indexOf('sw') === 0 ? 'sw' : 'en'), hotel: null, types: [], rooms: null, from: 1, to: 2, awaitEnd: false,
+    resident: true, adults: 2, pick: null, done: JSON.parse(store.get('neptune.book.' + hotelCode) || 'null'), sending: false };
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var thou = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  var t = function () { return T[s.lang]; };
+  var base = new Date(); base.setHours(0, 0, 0, 0);
+  function day(n) { var d = new Date(base); d.setDate(d.getDate() + n); return d; }
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function fmt(d) { return DOW[s.lang][d.getDay()] + ' ' + d.getDate() + ' ' + MON[s.lang][d.getMonth()]; }
+  function get(params) { return fetch(api + '?' + new URLSearchParams(params)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); }); }
+  function toast(msg, bad) { var d = document.createElement('div'); d.className = 'toast' + (bad ? ' err' : ''); d.textContent = msg; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3600); }
+
+  function load() {
+    s.rooms = null; s.pick = null; render();
+    get({ hotel: hotelCode, arrival: ymd(day(s.from)), departure: ymd(day(s.to)) }).then(function (j) { s.hotel = j.hotel; s.rooms = j; render(); })
+      .catch(function (e) { document.getElementById('app').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function header() {
+    return '<div class="hero" aria-hidden="true"></div><svg class="wave" aria-hidden="true" height="120" viewBox="0 0 390 120" preserveAspectRatio="none"><path d="M0 40c65-30 130-30 195 0s130 30 195 0v80H0z" fill="#EAF4FF"/></svg><div class="wrap">' +
+      '<div class="top"><div class="row" style="gap:8px"><svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,0.25)"/><path d="M18 8v20M11 9v6a7 7 0 0 0 14 0V9M10 27c2.5-1.6 5.5-1.6 8 0s5.5 1.6 8 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:15px">' + esc(s.hotel ? s.hotel.name : '') + '</b></div>' +
+      '<div class="lang"><button data-lang="en" class="' + (s.lang === 'en' ? 'on' : '') + '">EN</button><button data-lang="sw" class="' + (s.lang === 'sw' ? 'on' : '') + '">SW</button></div></div>';
+  }
+
+  function render() {
+    var app = document.getElementById('app'); var L = t();
+    document.documentElement.lang = s.lang;
+    if (!s.hotel) { app.innerHTML = '<div class="empty">…</div>'; return; }
+    document.title = L.book + ' · ' + s.hotel.name;
+    var h = header();
+    if (s.done) h += doneView();
+    else if (!s.hotel.bookingOn) h += '<h1 class="disp">' + L.book + '</h1><div class="lg card"><div>' + L.closed + (s.hotel.phone ? ': <a href="tel:' + esc(s.hotel.phone) + '">' + esc(s.hotel.phone) + '</a>' : '.') + '</div></div>';
+    else h += bookView();
+    h += '<div style="text-align:center;font-size:12px;color:#4A5B70">' + L.powered + '</div></div>';
+    app.innerHTML = h; bind(app);
+  }
+
+  function bookView() {
+    var L = t(); var R = s.rooms;
+    var h = '<div><h1 class="disp">' + L.book + '</h1><div class="sub">' + esc(s.hotel.city || '') + (s.hotel.city ? ' · ' : '') + L.sub + '</div></div>';
+    h += '<div class="lg card" style="padding:12px"><div class="over">' + L.arrive + '</div><div class="dates">';
+    for (var n = 0; n < 60; n++) {
+      var d = day(n); var cls = n >= s.from && n < s.to ? 'sel' : n === s.to ? 'end' : '';
+      h += '<button data-day="' + n + '" class="' + cls + '"><span style="font-size:11px;font-weight:600">' + DOW[s.lang][d.getDay()] + '</span><b class="num" style="font-size:17px">' + d.getDate() + '</b><span style="font-size:10px">' + MON[s.lang][d.getMonth()] + '</span></button>';
+    }
+    h += '</div><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>' + fmt(day(s.from)) + ' → ' + fmt(day(s.to)) + ' · ' + L.nights(s.to - s.from) + '</b>' +
+      '<div class="stepper"><span class="muted" style="font-size:12px">' + L.adults + '</span><button class="mini" data-ad="-1">−</button><b class="num">' + s.adults + '</b><button class="mini" data-ad="1">+</button></div></div></div>';
+    h += '<div class="row" style="justify-content:flex-end;gap:6px"><span class="muted" style="font-size:12px">' + L.iam + '</span><div class="seg" style="grid-template-columns:1fr 1fr;width:220px"><button data-res="1" class="' + (s.resident ? 'on' : '') + '">' + L.res + '</button><button data-res="0" class="' + (!s.resident ? 'on' : '') + '">' + L.nonres + '</button></div></div>';
+    if (!R || !R.nights) h += '<div class="empty">…</div>';
+    else R.rooms.forEach(function (r) {
+      var price = R.nights * (s.resident ? r.resident : r.nonResident); var on = s.pick === r.id; var fits = r.maxGuests >= s.adults;
+      var off = r.free < 1 || !fits;
+      h += '<div class="lg room' + (on ? ' on' : '') + '" data-room="' + esc(r.id) + '"' + (off ? ' style="opacity:.5"' : '') + ' role="button" tabindex="0"><div class="roomart"><svg aria-hidden="true" width="100%" height="96" viewBox="0 0 354 96" preserveAspectRatio="none"><path d="M40 70V40h120v30M40 58h120M150 40v-8M60 40v-6h30v6" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/><circle cx="300" cy="30" r="14" fill="rgba(255,255,255,0.35)"/></svg><span class="left">' + (r.free < 1 ? L.full : !fits ? '≤ ' + r.maxGuests : L.left(r.free)) + '</span></div>' +
+        '<div class="row" style="padding:12px 14px"><div style="flex:1"><b>' + esc(r.name) + '</b><div style="font-size:12px;color:#4A5B70">' + L.nights(R.nights) + ' · TZS ' + thou(s.resident ? r.resident : r.nonResident) + '</div></div><div style="text-align:right"><b class="num">' + thou(price) + '</b><div style="font-size:11px;color:#4A5B70">TZS</div></div></div></div>';
+    });
+    var picked = R && R.rooms && R.rooms.filter(function (r) { return r.id === s.pick; })[0];
+    h += '<div class="lg card"><div><label>' + L.yourName + '</label><input data-f="fullName" autocomplete="name" value="' + esc(store.get('neptune.fullName') || '') + '"></div>' +
+      '<div><label>' + L.phone + '</label><input data-f="phone" type="tel" autocomplete="tel" placeholder="07…" value="' + esc(store.get('neptune.phone') || '') + '"></div>' +
+      '<div><label>' + L.email + '</label><input data-f="email" type="email" autocomplete="email"></div><div><label>' + L.note + '</label><input data-f="note" maxlength="300"></div></div>';
+    var dep = s.hotel.depositPct; var total = picked ? R.nights * (s.resident ? picked.resident : picked.nonResident) : 0;
+    h += '<button class="big" data-send' + (!picked || s.sending ? ' disabled' : '') + '>' + (picked ? L.send(dep, 'TZS ' + thou(Math.round(total * dep / 100))) : L.choose) + '</button><div style="text-align:center;font-size:12px;color:#4A5B70">' + L.how + '</div>';
+    return h;
+  }
+
+  function doneView() {
+    var L = t(); var d = s.done; var st = d.status || 'new';
+    var tone = st === 'confirmed' ? '#0B7A55' : st === 'declined' ? '#C42B3F' : '#0466D9';
+    return '<h1 class="disp">' + L.sent + '</h1><div class="lg card" style="text-align:center"><div class="ok" style="background:' + tone + '"><svg width="26" height="26" viewBox="0 0 24 24"><path d="' + (st === 'declined' ? 'M6 6l12 12M18 6L6 18' : 'M5 12l5 5L19 7') + '" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>' +
+      '<div class="disp" style="font-size:20px;font-weight:700">' + esc(d.room) + '</div><div class="muted">' + esc(d.dates) + '</div>' +
+      '<div class="row" style="justify-content:center;gap:16px"><div><div class="over">' + L.total + '</div><b class="num">TZS ' + thou(d.quote) + '</b></div><div><div class="over">' + L.deposit + '</div><b class="num">TZS ' + thou(d.deposit) + '</b></div></div>' +
+      '<div><span class="over">' + L.status + ': </span><span class="pill" style="background:' + tone + '22;color:' + tone + '">' + (L.st[st] || st) + '</span>' + (d.reference ? ' <span class="num">#' + esc(d.reference) + '</span>' : '') + '</div>' +
+      (d.reply ? '<div class="note">' + esc(d.reply) + '</div>' : '') +
+      '<div class="muted" style="font-size:13px">' + L.sentNote + ' <b>' + esc(d.phone) + '</b>.</div>' +
+      '<div class="three" style="grid-template-columns:1fr 1fr"><button class="ghost" data-check>' + L.check + '</button><button class="solid" data-again>' + L.again + '</button></div></div>';
+  }
+
+  function bind(root) {
+    root.querySelectorAll('[data-lang]').forEach(function (b) { b.onclick = function () { s.lang = b.dataset.lang; store.set('neptune.lang', s.lang); render(); }; });
+    root.querySelectorAll('[data-day]').forEach(function (b) { b.onclick = function () {
+      var n = +b.dataset.day;
+      if (s.awaitEnd && n > s.from) { s.to = Math.min(n, s.from + 30); s.awaitEnd = false; } else { s.from = n; s.to = n + 1; s.awaitEnd = true; }
+      load(); }; });
+    root.querySelectorAll('[data-ad]').forEach(function (b) { b.onclick = function () { s.adults = Math.max(1, Math.min(8, s.adults + +b.dataset.ad)); keep(); render(); }; });
+    root.querySelectorAll('[data-res]').forEach(function (b) { b.onclick = function () { s.resident = b.dataset.res === '1'; keep(); render(); }; });
+    root.querySelectorAll('[data-room]').forEach(function (b) { b.onclick = function () { var r = s.rooms.rooms.filter(function (x) { return x.id === b.dataset.room; })[0]; if (r && r.free > 0 && r.maxGuests >= s.adults) { keep(); s.pick = r.id; render(); } }; });
+    var send = root.querySelector('[data-send]'); if (send) send.onclick = submit;
+    var ag = root.querySelector('[data-again]'); if (ag) ag.onclick = function () { s.done = null; store.set('neptune.book.' + hotelCode, 'null'); load(); };
+    var ck = root.querySelector('[data-check]'); if (ck) ck.onclick = check;
+  }
+  // what was typed survives a re-draw
+  var typed = {};
+  function keep() { document.querySelectorAll('[data-f]').forEach(function (i) { typed[i.dataset.f] = i.value; }); }
+  var oldRender = render;
+  render = function () { keep(); oldRender(); document.querySelectorAll('[data-f]').forEach(function (i) { if (typed[i.dataset.f] != null) i.value = typed[i.dataset.f]; }); };
+
+  function submit() {
+    keep(); var L = t();
+    var r = s.rooms.rooms.filter(function (x) { return x.id === s.pick; })[0];
+    if (!r) return;
+    s.sending = true; render();
+    var body = { hotel: hotelCode, roomTypeId: r.id, arrival: ymd(day(s.from)), departure: ymd(day(s.to)), adults: s.adults, resident: s.resident,
+      fullName: (typed.fullName || '').trim(), phone: (typed.phone || '').trim(), email: (typed.email || '').trim() || undefined, note: (typed.note || '').trim() || undefined };
+    fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json().then(function (j) { if (!res.ok) throw new Error(j.message || 'Something went wrong.'); return j; }); })
+      .then(function (j) {
+        store.set('neptune.fullName', body.fullName); store.set('neptune.phone', body.phone);
+        s.done = { id: j.id, phone: body.phone, room: r.name, dates: fmt(day(s.from)) + ' → ' + fmt(day(s.to)) + ' · ' + L.nights(s.to - s.from), quote: j.quote, deposit: j.deposit, status: 'new' };
+        store.set('neptune.book.' + hotelCode, JSON.stringify(s.done)); s.sending = false; render();
+      })
+      .catch(function (e) { s.sending = false; render(); toast(e.message, true); if (/taken/.test(e.message)) load(); });
+  }
+
+  function check() {
+    get({ booking: s.done.id, phone: s.done.phone }).then(function (j) {
+      s.done.status = j.status; s.done.reply = j.reply; s.done.reference = j.reference;
+      store.set('neptune.book.' + hotelCode, JSON.stringify(s.done)); render();
+    }).catch(function (e) { toast(e.message, true); });
+  }
+
+  if (!hotelCode || !project) { document.getElementById('app').innerHTML = '<div class="empty">' + T[s.lang].noHotel + '</div>'; return; }
+  if (s.done) get({ hotel: hotelCode }).then(function (j) { s.hotel = j.hotel; s.types = j.rooms; render(); check(); }).catch(function () { load(); });
+  else load();
+})();
+</script>
+</body>
+</html>

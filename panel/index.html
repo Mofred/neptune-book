@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06182B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neptune Panel">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Neptune Panel</title>
+<style>
+/* Neptune Panel, the owner's app: built to the Panel mockup (dark sea, liquid glass) */
+*{box-sizing:border-box}
+html,body{margin:0;background:#06182B;color:#EEF4FB;font-family:'SF Pro Text',-apple-system,BlinkMacSystemFont,Inter,Roboto,'Segoe UI',sans-serif;font-size:14px;-webkit-tap-highlight-color:transparent}
+a{color:#5AA9FF}a:hover{color:#9CCBFF}
+.glass{background:rgba(255,255,255,0.08);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,0.16);box-shadow:inset 0 1px 0 rgba(255,255,255,0.25),0 16px 32px rgba(0,0,0,0.35)}
+.num{font-family:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace}
+.disp{font-family:'SF Pro Display',-apple-system,Inter,Roboto,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:disabled{opacity:.5;cursor:default}
+.sea{position:fixed;inset:0;background:radial-gradient(circle at 20% 5%,rgba(4,128,255,0.55),transparent 42%),radial-gradient(circle at 100% 45%,rgba(0,176,255,0.28),transparent 40%),radial-gradient(circle at 10% 95%,rgba(3,74,122,0.8),transparent 45%);pointer-events:none}
+.page{position:relative;max-width:520px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 24px) 16px calc(env(safe-area-inset-bottom) + 110px);display:flex;flex-direction:column;gap:12px}
+.over{font-size:12px;color:#9DB0C7;font-weight:600;letter-spacing:0.12em}
+h1{margin:2px 0 0;font-size:28px;font-weight:700}
+.muted{color:#9DB0C7}
+.card{border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.big{border-radius:26px;padding:16px 18px;color:#EEF4FB;text-decoration:none;display:block}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border-radius:22px;padding:14px;color:#EEF4FB;display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid rgba(255,255,255,0.16)}
+.chip{width:26px;height:26px;border-radius:8px;display:grid;place-items:center}
+.row{display:flex;align-items:center;gap:10px}
+.no{border:1px solid #6B84A3;background:none;color:#EEF4FB;border-radius:999px;padding:7px 12px;font-weight:600;font-size:12px}
+.yes{border:0;background:#3D9BFF;color:#06182B;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px}
+.bell{width:42px;height:42px;border-radius:999px;display:grid;place-items:center;position:relative}
+.badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#FF453A;font-size:11px;font-weight:700;display:grid;place-items:center;color:#fff;padding:0 4px}
+nav{position:fixed;left:50%;transform:translateX(-50%);width:calc(min(520px,100%) - 24px);bottom:calc(env(safe-area-inset-bottom) + 16px);border-radius:28px;padding:8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:20px;border:0;font-size:10.5px;font-weight:600;color:#9DB0C7;background:transparent}
+nav button.on{color:#06182B;background:#EEF4FB}
+input{font:inherit;width:100%;border-radius:14px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.06);color:#EEF4FB;padding:12px 14px}
+input:focus{outline:2px solid #3D9BFF;outline-offset:0}
+label{display:block;font-size:12px;color:#9DB0C7;font-weight:600;margin:10px 0 4px}
+.main{border:0;border-radius:16px;padding:14px;background:#3D9BFF;color:#06182B;font-weight:700;font-size:15px;width:100%}
+.line{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,0.08)}
+.line:first-of-type{border-top:0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px}
+.bars button{flex:1;border:0;padding:0;border-radius:4px 4px 0 0;background:#3D9BFF;min-height:2px}
+.bars button.sel{background:#EEF4FB}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:999px;background:rgba(255,255,255,0.08)}
+.seg button{border:0;border-radius:999px;padding:7px 0;background:none;font-weight:600;color:#9DB0C7;font-size:13px}
+.seg button.on{background:#EEF4FB;color:#06182B}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);background:#EEF4FB;color:#06182B;padding:10px 16px;border-radius:14px;font-weight:600;z-index:20;max-width:90%;text-align:center}
+.err{background:#FF453A;color:#fff}
+.empty{padding:28px;text-align:center;color:#9DB0C7}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="sea" aria-hidden="true"></div>
+<div class="page" id="app"><div class="empty">…</div></div>
+<script>
+// Neptune Panel: the owner follows the hotel from anywhere and approves. Open as panel/?c=<cloud project>.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } } };
+  var project = (q.get('c') || store.get('panel.c') || '').replace(/[^a-z0-9]/g, '');
+  if (q.get('c')) store.set('panel.c', project);
+  var api = 'https://' + project + '.supabase.co/functions/v1/panel';
+  var s = { tab: 'home', token: store.get('panel.token'), refresh: store.get('panel.refresh'), hotelId: store.get('panel.hotel'), me: null, data: null, busy: {}, sent: {}, range: 30, pick: null };
+
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var thou = function (n) { return Math.round(n || 0).toLocaleString('en-US'); };
+  var short = function (n) { n = n || 0; var a = Math.abs(n); return (n < 0 ? '−' : '') + (a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a >= 1e4 ? Math.round(a / 1e3) + 'K' : thou(a)); };
+  var DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  var P = {
+    bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+    occ: 'M3 19V7M3 14h18v5M21 14v-2a3 3 0 0 0-3-3h-7v5', bar: 'M7 3h10l-1 6a4 4 0 0 1-8 0zM12 13v8M8 21h8',
+    food: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10', leak: 'M12 3l9 16H3zM12 9v5M12 17v.5',
+    home: 'M4 11l8-7 8 7v9H4zM10 20v-5h4v5', reports: 'M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6', approve: 'M5 12l4 4 10-10',
+    stock: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3'
+  };
+  var svg = function (d, size, color, w) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="' + (w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+  function toast(msg, bad) { var d = document.createElement('div'); d.className = 'toast' + (bad ? ' err' : ''); d.textContent = msg; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3400); }
+
+  function call(body, retried) {
+    return fetch(api, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, s.token ? { Authorization: 'Bearer ' + s.token } : {}), body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) {
+        if (r.status === 401 && !retried && s.refresh && body.action !== 'signin') {
+          return fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'refresh', refresh: s.refresh }) })
+            .then(function (x) { return x.json().then(function (k) { if (!x.ok) throw Object.assign(new Error(k.message), { out: true }); saveSession(k); return call(body, true); }); });
+        }
+        if (r.status === 401) throw Object.assign(new Error(j.message || 'Please sign in again.'), { out: true });
+        if (!r.ok) throw new Error(j.message || 'Something went wrong.');
+        return j; }); });
+  }
+  function saveSession(k) { s.token = k.token; s.refresh = k.refresh; store.set('panel.token', k.token); store.set('panel.refresh', k.refresh); }
+  function signOut() { s.token = s.refresh = null; s.data = s.me = null; store.set('panel.token', null); store.set('panel.refresh', null); render(); }
+
+  function load(quiet) {
+    if (!s.token) return render();
+    if (!quiet && !s.data) render();
+    return call({ action: 'home', hotelId: s.hotelId }).then(function (j) { s.data = j; s.hotelId = j.hotel.id; store.set('panel.hotel', j.hotel.id); render(); })
+      .catch(function (e) { if (e.out) signOut(); else if (!quiet) toast(e.message, true); if (!s.data) render(e.message); });
+  }
+
+  // ---------------------------------------------------------------- views
+  function render(err) {
+    var app = document.getElementById('app');
+    if (!project) { app.innerHTML = '<div class="empty">This Panel link is not complete. Open the link from Neptune Settings › Neptune Cloud.</div>'; return; }
+    if (!s.token) { app.innerHTML = signInView(); bindSignIn(app); return; }
+    if (!s.data) { app.innerHTML = '<div class="empty">' + (err ? esc(err) + '<div style="height:12px"></div><button class="no" data-retry>Try again</button>' : '…') + '</div>' + nav(); bind(app); return; }
+    var h = s.tab === 'home' ? homeView() : s.tab === 'reports' ? reportsView() : s.tab === 'approve' ? approveView() : s.tab === 'stock' ? stockView() : settingsView();
+    app.innerHTML = h + nav(); bind(app);
+  }
+
+  function signInView() {
+    return '<div style="flex:1"></div><div class="row" style="gap:12px"><svg width="44" height="44" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.12)"/><path d="M18 8v20M11 9v6a7 7 0 0 0 14 0V9M10 27c2.5-1.6 5.5-1.6 8 0s5.5 1.6 8 0" fill="none" stroke="#EEF4FB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class="over">NEPTUNE</div><h1 class="disp">Panel</h1></div></div>' +
+      '<form class="glass card" data-signin style="padding:18px"><div class="muted">Sign in with the email and password your hotel set for you.</div><label for="em">Email</label><input id="em" type="email" autocomplete="username" required><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><div style="height:12px"></div><button class="main" type="submit">Sign in</button></form><div style="flex:2"></div>';
+  }
+
+  function header(title) {
+    var d = s.data; var n = d.live ? d.live.approvals.filter(function (a) { return !s.sent[a.kind + a.id]; }).length : 0;
+    var day = d.live ? new Date(d.live.day + 'T00:00:00') : new Date();
+    return '<div class="row"><div style="flex:1;min-width:0"><div class="over">' + DOW[day.getDay()] + ' ' + day.getDate() + ' ' + MON[day.getMonth()] + ' · ' + esc((d.hotels.length > 1 ? d.hotel.name : 'ALL OUTLETS').toUpperCase()) + '</div><h1 class="disp">' + title + '</h1></div>' +
+      '<button class="glass bell" data-go="approve" aria-label="Needs your approval, ' + n + ' waiting">' + svg(P.bell, 18, '#EEF4FB') + (n ? '<span class="num badge">' + n + '</span>' : '') + '</button></div>';
+  }
+
+  function stale() {
+    var d = s.data; if (!d.liveAt) return '<div class="glass card"><b>No news from the hotel yet.</b><div class="muted">The hotel’s Neptune server sends the day every few minutes once Neptune Cloud is connected.</div></div>';
+    var m = Math.round((Date.now() - Date.parse(d.liveAt)) / 60000);
+    return m > 30 ? '<div class="glass card" style="border-color:rgba(242,176,70,0.5)"><b style="color:#F2B046">Last news ' + (m < 120 ? m + ' minutes' : Math.round(m / 60) + ' hours') + ' ago</b><div class="muted">The hotel’s server computer may be off or without internet.</div></div>' : '';
+  }
+
+  function trend(p, words) { if (p == null) return { t: words || '—', c: '#9DB0C7' }; return { t: (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '% ' + (words || ''), c: p >= 0 ? '#3CCB95' : '#FF8592' }; }
+
+  function spark(byHour, start) {
+    // money taken so far, hour by hour, from the hotel's day start
+    var order = []; for (var i = 0; i < 24; i++) order.push(byHour[(start + i) % 24]);
+    var nowH = (new Date().getUTCHours() + 3) % 24; var upto = (nowH - start + 24) % 24;
+    var cum = [], c = 0; order.forEach(function (x, i) { c += x.bars + x.restaurant; if (i <= upto) cum.push(c); });
+    var max = Math.max(1, cum[cum.length - 1] || 1);
+    var pts = cum.map(function (v, i) { return [Math.round((i / 23) * 320), Math.round(56 - (v / max) * 50)]; });
+    if (pts.length < 2) pts = [[0, 56], [320 * upto / 23 || 4, 56]];
+    var line = 'M' + pts.map(function (p) { return p[0] + ' ' + p[1]; }).join(' L');
+    return '<svg viewBox="0 0 320 60" role="img" aria-label="Money taken so far today, by hour" style="width:100%;height:60px"><defs><linearGradient id="pg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3D9BFF" stop-opacity="0.45"/><stop offset="1" stop-color="#3D9BFF" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + line + ' L' + pts[pts.length - 1][0] + ' 60 L0 60Z" fill="url(#pg)"/><path d="' + line + '" fill="none" stroke="#5AA9FF" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  }
+
+  function homeView() {
+    var d = s.data; var L = d.live; var h = header('Today') + stale();
+    if (!L || !L.commandCentre) return h;
+    var k = L.commandCentre.kpis; var day = new Date(L.day + 'T00:00:00');
+    var rv = trend(k.revenue.changePct, 'vs last ' + DAY[day.getDay()]);
+    h += '<button class="glass big" data-go="reports" style="text-align:left;width:100%"><div style="display:flex;justify-content:space-between;font-size:12px;color:#9DB0C7;font-weight:600"><span>REVENUE TODAY</span><span style="color:' + rv.c + '">' + rv.t + '</span></div>' +
+      '<div class="num" style="font-size:34px;font-weight:500;letter-spacing:-0.02em;margin:4px 0 6px">TZS ' + short(k.revenue.value) + '</div>' + spark(L.commandCentre.byHour, 6) +
+      '<div style="font-size:12px;color:#9DB0C7;margin-top:4px">Tap to see by day and outlet ›</div></button>';
+    var occ = k.occupancy;
+    var leak = (k.stockVariance.value || 0) - (k.stockVariance.breakage || 0);
+    var stockAlert = (L.commandCentre.alerts || []).filter(function (a) { return a.tag === 'STOCK'; })[0];
+    var cards = [
+      { label: 'Occupancy', value: occ.value == null ? '—' : occ.value + '%', trend: occ.rooms ? (occ.changePts == null ? '' : (occ.changePts >= 0 ? '▲ ' : '▼ ') + Math.abs(occ.changePts) + ' pts · ') + occ.occupied + '/' + occ.rooms + ' rooms' : 'No rooms', tone: occ.changePts == null || occ.changePts >= 0 ? '#3CCB95' : '#FF8592', color: '#0A84FF', d: P.occ, go: 'reports' },
+      { label: 'Bars', value: short(k.bars.value), trend: trend(k.bars.changePct, 'vs last ' + DAY[day.getDay()]).t, tone: trend(k.bars.changePct).c, color: '#BF5AF2', d: P.bar, go: 'reports' },
+      { label: 'Restaurant', value: short(k.restaurant.value), trend: trend(k.restaurant.changePct, 'vs last ' + DAY[day.getDay()]).t, tone: trend(k.restaurant.changePct).c, color: '#FF9F0A', d: P.food, go: 'reports' },
+      { label: 'Stock leakage', value: short(leak), trend: stockAlert ? stockAlert.text.split(' closed')[0] + ' · see why ›' : leak < 0 ? 'Counts short today ›' : 'No shortage today', tone: leak < 0 || stockAlert ? '#F2B046' : '#3CCB95', color: '#FF453A', d: P.leak, go: 'stock' }
+    ];
+    h += '<div class="grid2">' + cards.map(function (c) {
+      return '<button class="glass kpi" data-go="' + c.go + '"><div class="row" style="gap:8px"><span class="chip" style="background:' + c.color + '">' + svg(c.d, 14, '#fff', 2.2) + '</span><span style="font-size:12px;color:#9DB0C7;font-weight:600">' + c.label + '</span></div><div class="num" style="font-size:22px;font-weight:500">' + c.value + '</div><div style="font-size:12px;color:' + c.tone + '">' + esc(c.trend) + '</div></button>';
+    }).join('') + '</div>';
+    h += approvalsCard(3);
+    return h;
+  }
+
+  function approvalsCard(limit) {
+    var L = s.data.live; var list = L ? L.approvals : [];
+    var waiting = list.filter(function (a) { return !s.sent[a.kind + a.id]; });
+    var h = '<section class="glass card" aria-label="Needs your approval"><div style="display:flex;justify-content:space-between"><b>Needs your approval</b><span style="font-size:12px;color:' + (waiting.length ? '#F2B046' : '#3CCB95') + ';font-weight:600">' + (waiting.length ? waiting.length + ' waiting' : 'All done') + '</span></div>';
+    if (!list.length) h += '<div class="muted" style="font-size:13px">Nothing waits for you.</div>';
+    (limit ? list.slice(0, limit) : list).forEach(function (a) {
+      var key = a.kind + a.id; var sent = s.sent[key];
+      h += '<div class="row"><div style="flex:1;min-width:0;font-size:13px"><b>' + esc(a.title) + '</b><div style="font-size:12px;color:#9DB0C7">' + esc(a.detail) + (a.amount != null ? ' · TZS ' + thou(a.amount) : '') + '</div></div>' +
+        (sent ? '<span class="tag" style="background:rgba(61,155,255,0.18);color:#9CCBFF">' + (sent === 'yes' ? 'Approved' : 'Declined') + ' · sending</span>'
+          : (a.kind === 'payroll' ? '' : '<button class="no" data-no="' + key + '">Decline</button>') + '<button class="yes" data-yes="' + key + '">Approve</button>') + '</div>';
+    });
+    if (limit && list.length > limit) h += '<button class="no" data-go="approve" style="align-self:center">See all ' + list.length + '</button>';
+    return h + '</section>';
+  }
+
+  function decide(key, yes) {
+    var a = s.data.live.approvals.filter(function (x) { return x.kind + x.id === key; })[0]; if (!a) return;
+    var kind, body = {};
+    if (a.kind === 'po') kind = yes ? 'po.approve' : 'po.cancel';
+    else if (a.kind === 'payroll') kind = 'payroll.approve';
+    else kind = yes ? 'booking.confirm' : 'booking.decline';
+    if (!yes) { var why = prompt(a.kind === 'booking' ? 'What should the guest be told?' : 'Why decline? (the hotel sees this)', a.kind === 'booking' ? 'Sorry, we are full on those dates.' : ''); if (why == null) return; body = a.kind === 'booking' ? { reply: why } : { reason: why || 'Declined by the owner' }; }
+    s.sent[key] = yes ? 'yes' : 'no'; render();
+    call({ action: 'decide', hotelId: s.hotelId, kind: kind, target: a.id, body: body })
+      .then(function () { toast((yes ? 'Approved' : 'Declined') + '. The hotel gets it within minutes.'); })
+      .catch(function (e) { delete s.sent[key]; render(); toast(e.message, true); });
+  }
+
+  function reportsView() {
+    var d = s.data; var h = header('Reports') + stale();
+    var days = d.days.slice(-s.range);
+    h += '<div class="seg">' + [[7, '7 days'], [30, '30 days'], [365, 'Year']].map(function (x) { return '<button data-range="' + x[0] + '" class="' + (s.range === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    if (!days.length) return h + '<div class="glass card"><div class="muted">No days yet.</div></div>';
+    var val = function (x) { return (x.figures && x.figures.revenue) || 0; };
+    var total = days.reduce(function (a, x) { return a + val(x); }, 0); var max = Math.max.apply(null, days.map(val).concat([1]));
+    var pick = days.filter(function (x) { return x.day === s.pick; })[0] || days[days.length - 1];
+    h += '<div class="glass big"><div style="display:flex;justify-content:space-between;font-size:12px;color:#9DB0C7;font-weight:600"><span>REVENUE · ' + days.length + ' DAYS</span><span>avg TZS ' + short(total / days.length) + ' a day</span></div>' +
+      '<div class="num" style="font-size:30px;font-weight:500;margin:4px 0 10px">TZS ' + short(total) + '</div><div class="bars" role="img" aria-label="Revenue each day">' +
+      days.map(function (x) { return '<button data-pick="' + x.day + '" class="' + (x === pick ? 'sel' : '') + '" style="height:' + Math.max(2, Math.round(val(x) / max * 100)) + '%" aria-label="' + x.day + ': TZS ' + thou(val(x)) + '" title="' + x.day + ' · TZS ' + thou(val(x)) + '"></button>'; }).join('') + '</div></div>';
+    var f = pick.figures || {}; var pd = new Date(pick.day + 'T00:00:00');
+    h += '<section class="glass card"><b>' + DAY[pd.getDay()] + ' ' + pd.getDate() + ' ' + MON[pd.getMonth()].charAt(0) + MON[pd.getMonth()].slice(1).toLowerCase() + '</b>' +
+      [['Revenue', 'TZS ' + thou(f.revenue)], ['Bars', 'TZS ' + thou(f.bars)], ['Restaurant & kitchen', 'TZS ' + thou(f.restaurant)], ['Rooms sold', 'TZS ' + thou(f.roomRevenue)],
+        ['Occupancy', f.occupancy == null ? '—' : f.occupancy + '%'], ['Average room rate', 'TZS ' + thou(f.adr)], ['Stock counts', 'TZS ' + thou(f.stockVariance)], ['Breakage', 'TZS ' + thou(f.breakage)]]
+        .map(function (r) { return '<div class="line"><span style="flex:1" class="muted">' + r[0] + '</span><b class="num">' + r[1] + '</b></div>'; }).join('') + '</section>';
+    var cc = d.live && d.live.commandCentre;
+    if (cc && cc.outlets.length) h += '<section class="glass card"><b>Outlets today</b>' + cc.outlets.map(function (o) {
+      return '<div class="line"><div style="flex:1"><b>' + esc(o.name) + '</b><div style="font-size:12px" class="muted">' + o.openTabs + ' open tab(s) · ' + o.waiters + ' waiter(s)' + (o.counterOpen ? '' : ' · counter closed') + '</div></div><b class="num">' + thou(o.sales) + '</b></div>'; }).join('') + '</section>';
+    if (cc && cc.alerts.length) h += '<section class="glass card"><b>Alerts</b>' + cc.alerts.map(function (a) {
+      var col = { danger: '#FF8592', warning: '#F2B046', info: '#9CCBFF', success: '#3CCB95' }[a.tone];
+      return '<div class="line"><span class="tag" style="background:' + col + '22;color:' + col + '">' + esc(a.tag) + '</span><span style="flex:1;font-size:13px">' + esc(a.text) + '</span></div>'; }).join('') + '</section>';
+    return h;
+  }
+
+  function approveView() {
+    var h = header('Approve') + stale() + approvalsCard(0);
+    var done = (s.data.commands || []).filter(function (c) { return c.status !== 'new'; }).slice(0, 15);
+    var words = { 'po.approve': 'Purchase order approved', 'po.cancel': 'Purchase order declined', 'payroll.approve': 'Pay approved', 'booking.confirm': 'Booking confirmed', 'booking.decline': 'Booking declined' };
+    if (done.length) h += '<section class="glass card"><b>Your recent decisions</b>' + done.map(function (c) {
+      var ok = c.status === 'done';
+      return '<div class="line"><div style="flex:1"><b style="font-size:13px">' + (words[c.kind] || c.kind) + '</b><div style="font-size:12px" class="muted">' + new Date(c.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (ok ? '' : ' · ' + esc(c.result)) + '</div></div><span class="tag" style="background:' + (ok ? 'rgba(60,203,149,0.18);color:#3CCB95' : 'rgba(255,69,58,0.18);color:#FF8592') + '">' + (ok ? 'Done' : 'Not done') + '</span></div>'; }).join('') + '</section>';
+    return h;
+  }
+
+  function stockView() {
+    var L = s.data.live; var h = header('Stock') + stale();
+    var cc = L && L.commandCentre;
+    if (cc) {
+      var k = cc.kpis.stockVariance;
+      h += '<div class="grid2"><div class="glass kpi"><span class="over">COUNTS TODAY</span><div class="num" style="font-size:22px">' + short(k.value - k.breakage) + '</div><div class="muted" style="font-size:12px">short (−) or over</div></div><div class="glass kpi"><span class="over">BREAKAGE</span><div class="num" style="font-size:22px">' + short(k.breakage) + '</div><div class="muted" style="font-size:12px">recorded today</div></div></div>';
+      var st = cc.alerts.filter(function (a) { return a.tag === 'STOCK' || a.tag === 'COUNTER'; });
+      if (st.length) h += '<section class="glass card"><b>Counters</b>' + st.map(function (a) { return '<div class="line"><span style="flex:1;font-size:13px">' + esc(a.text) + '</span></div>'; }).join('') + '</section>';
+    }
+    var low = L ? L.lowStock : [];
+    h += '<section class="glass card"><div style="display:flex;justify-content:space-between"><b>Running low</b><span style="font-size:12px;color:' + (low.length ? '#F2B046' : '#3CCB95') + ';font-weight:600">' + (low.length ? low.length + ' items' : 'All fine') + '</span></div>' +
+      (low.length ? low.map(function (i) { return '<div class="line"><div style="flex:1"><b style="font-size:13px">' + esc(i.name) + '</b><div style="font-size:12px" class="muted">reorder at ' + thou(i.reorder) + ' · suggest ' + thou(i.suggest) + ' ' + esc(i.unit) + '</div></div><b class="num" style="color:' + (i.qty <= 0 ? '#FF8592' : '#F2B046') + '">' + (Math.round(i.qty * 10) / 10) + '</b></div>'; }).join('') : '<div class="muted" style="font-size:13px">Nothing is below its reorder level.</div>') + '</section>';
+    return h;
+  }
+
+  function settingsView() {
+    var d = s.data; var h = header('Settings');
+    if (d.hotels.length > 1) h += '<section class="glass card"><b>Hotel</b>' + d.hotels.map(function (x) { return '<button class="line" data-hotel="' + x.id + '" style="border-left:0;border-right:0;border-bottom:0;background:none;text-align:left;width:100%"><span style="flex:1">' + esc(x.name) + '</span>' + (x.id === d.hotel.id ? svg(P.approve, 18, '#3D9BFF', 2.4) : '') + '</button>'; }).join('') + '</section>';
+    h += '<section class="glass card"><div class="line"><span class="muted" style="flex:1">Signed in as</span><b>' + esc((s.me && s.me.email) || '') + '</b></div><div class="line"><span class="muted" style="flex:1">Hotel</span><b>' + esc(d.hotel.name) + '</b></div>' +
+      '<div class="line"><span class="muted" style="flex:1">Last news</span><b>' + (d.liveAt ? new Date(d.liveAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'none yet') + '</b></div></section>' +
+      '<section class="glass card"><div class="muted" style="font-size:13px">Add Neptune Panel to your home screen: in Safari tap Share › Add to Home Screen; in Chrome tap ⋮ › Add to Home screen. To change your password, ask the hotel admin (Settings › Neptune Cloud).</div></section>' +
+      '<button class="no" data-out style="align-self:center;padding:10px 20px">Sign out</button>';
+    return h;
+  }
+
+  function nav() {
+    return '<nav class="glass" aria-label="Panel sections">' + [['home', 'Home'], ['reports', 'Reports'], ['approve', 'Approve'], ['stock', 'Stock'], ['settings', 'Settings']].map(function (t) {
+      return '<button data-go="' + t[0] + '" class="' + (s.tab === t[0] ? 'on' : '') + '"' + (s.tab === t[0] ? ' aria-current="page"' : '') + '>' + svg(P[t[0]], 22) + t[1] + '</button>'; }).join('') + '</nav>';
+  }
+
+  function bindSignIn(root) {
+    var f = root.querySelector('[data-signin]');
+    f.onsubmit = function (e) {
+      e.preventDefault(); var btn = f.querySelector('button'); btn.disabled = true;
+      call({ action: 'signin', email: f.querySelector('#em').value, password: f.querySelector('#pw').value })
+        .then(function (k) { saveSession(k); return call({ action: 'me' }); })
+        .then(function (me) { s.me = me; store.set('panel.email', me.email); load(); })
+        .catch(function (err) { btn.disabled = false; toast(err.message, true); });
+    };
+  }
+
+  function bind(root) {
+    root.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { s.tab = b.dataset.go; window.scrollTo(0, 0); render(); }; });
+    root.querySelectorAll('[data-yes]').forEach(function (b) { b.onclick = function () { decide(b.dataset.yes, true); }; });
+    root.querySelectorAll('[data-no]').forEach(function (b) { if (b.dataset.no) b.onclick = function () { decide(b.dataset.no, false); }; });
+    root.querySelectorAll('[data-range]').forEach(function (b) { b.onclick = function () { s.range = +b.dataset.range; s.pick = null; render(); }; });
+    root.querySelectorAll('[data-pick]').forEach(function (b) { b.onclick = function () { s.pick = b.dataset.pick; render(); }; });
+    root.querySelectorAll('[data-hotel]').forEach(function (b) { b.onclick = function () { s.hotelId = b.dataset.hotel; s.data = null; s.sent = {}; load(); }; });
+    var out = root.querySelector('[data-out]'); if (out) out.onclick = signOut;
+    var rt = root.querySelector('[data-retry]'); if (rt) rt.onclick = function () { load(); };
+  }
+
+  if (s.token) { s.me = { email: store.get('panel.email') }; load(); } else render();
+  // fresh numbers every minute while the Panel is open; approvals already sent stay marked until the hotel has them
+  setInterval(function () { if (s.token && document.visibilityState === 'visible') load(true).then(function () {
+    var pending = {}; (s.data && s.data.commands || []).forEach(function (c) { if (c.status === 'new') pending[c.target] = 1; });
+    Object.keys(s.sent).forEach(function (k) { var still = s.data.live && s.data.live.approvals.some(function (a) { return a.kind + a.id === k; }); if (!still) delete s.sent[k]; });
+    render(); }); }, 60000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && s.token) load(true); });
+})();
+</script>
+</body>
+</html>
